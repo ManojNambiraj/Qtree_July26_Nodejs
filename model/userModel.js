@@ -11,5 +11,5 @@ const schema = mongoose.Schema({
 const model = mongoose.model("student", schema);
 
 module.exports = model
-
+ 
  

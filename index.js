@@ -1,7 +1,7 @@
 const express = require("express");
 const app = express();
 const connection = require("./config/db");
-const userRouter = require("./router/userRouter");
+const userRouter = require("./view/userRouter");
 const cors = require("cors");
 
 app.use(express.json());

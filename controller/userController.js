@@ -19,8 +19,8 @@ const controller = {
         res
           .status(200)
           .json({ status: true, message: "User Created Successfully" });
-      }else{
-        res.status(409).json({status: false, message: "User already exist"})
+      } else {
+        res.status(409).json({ status: false, message: "User already exist" });
       }
     } catch (err) {
       res
@@ -29,17 +29,86 @@ const controller = {
     }
   },
 
-  async users(req, res){
-    try{
-      const usersList = await UserModel.find()
+  async users(req, res) {
+    try {
+      const usersList = await UserModel.find();
 
       res.status(200).json({ status: true, data: usersList });
-    }catch(err){
+    } catch (err) {
       res
         .status(500)
         .json({ status: false, message: "Something Went wrong", err });
     }
-  }
+  },
+
+  async user(req, res) {
+    try {
+      const { id } = req.params;
+
+      const userData = await UserModel.findOne({ _id: id });
+
+      if (!userData) {
+        res.status(404).json({ status: false, message: "User not found" });
+      } else {
+        res.status(200).json({ status: true, data: userData });
+      }
+    } catch (err) {
+      res
+        .status(500)
+        .json({ status: false, message: "Something Went wrong", err });
+    }
+  },
+
+  async updateUser(req, res) {
+    try {
+      const { id } = req.params;
+
+      const userData = await UserModel.findOne({ _id: id });
+
+      if (!userData) {
+        res.status(404).json({ status: false, message: "User not found" });
+      } else {
+        const { username, age, email, mobile, password } = req.body;
+
+        const updatedData = await UserModel.updateOne(
+          { _id: id },
+          { $set: { username, age, email, mobile, password } },
+        );
+
+        res.status(200).json({
+          status: true,
+          message: "User Updated Successfully",
+          updatedData,
+        });
+      }
+    } catch (err) {
+      res
+        .status(500)
+        .json({ status: false, message: "Something Went wrong", err });
+    }
+  },
+
+  async deleteUser(req, res) {
+    try {
+      const { id } = req.params;
+
+      const userData = await UserModel.findOne({ _id: id });
+
+      if (!userData) {
+        res.status(404).json({ status: false, message: "User not found" });
+      } else {
+        const deletedData = await UserModel.deleteOne({ _id: id });
+
+        res
+          .status(200)
+          .json({ status: true, message: "User Deleted", deletedData });
+      }
+    } catch (err) {
+      res
+        .status(500)
+        .json({ status: false, message: "Something Went wrong", err });
+    }
+  },
 };
 
 module.exports = controller;
