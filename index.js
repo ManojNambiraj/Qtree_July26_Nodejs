@@ -3,6 +3,7 @@ const app = express();
 const connection = require("./config/db");
 const userRouter = require("./view/userRouter");
 const cors = require("cors");
+require("dotenv").config();
 
 app.use(express.json());
 app.use(
@@ -11,10 +12,10 @@ app.use(
   }),
 );
 
-connection("mongodb://localhost:27017/userapp");
+connection(process.env.MONGO_URL);
 
 app.use("/user", userRouter);
 
-app.listen(8080, () => {
-  console.log("Server running in 8080");
+app.listen(process.env.PORT, () => {
+  console.log(`Server running in ${process.env.PORT}`);
 });

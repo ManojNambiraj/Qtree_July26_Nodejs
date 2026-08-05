@@ -1,9 +1,13 @@
 const UserModel = require("../model/userModel");
+const bcrypt = require("bcrypt");
 
 const controller = {
   async createUser(req, res) {
     try {
       const { username, age, email, mobile, password } = req.body;
+
+      const salt = await bcrypt.genSalt(10);
+      const hashedPassword = await bcrypt.hash(password, salt);
 
       let existingData = await UserModel.findOne({ email: email });
 
@@ -13,7 +17,7 @@ const controller = {
           age,
           email,
           mobile,
-          password,
+          password: hashedPassword,
         });
 
         res
@@ -102,6 +106,33 @@ const controller = {
         res
           .status(200)
           .json({ status: true, message: "User Deleted", deletedData });
+      }
+    } catch (err) {
+      res
+        .status(500)
+        .json({ status: false, message: "Something Went wrong", err });
+    }
+  },
+
+  async loginUser(req, res) {
+    try {
+      const { email, password } = req.body;
+
+      const existingUser = await UserModel.findOne({ email: email });
+
+      if (existingUser.email === email) {
+        const compare = await bcrypt.compare(password, existingUser.password);
+
+        if(compare){
+          res.status(200).json({status: true, message: "Login Successfull"})
+        }else{
+          res
+            .status(401)
+            .json({ status: false, message: "Incorrect Password" });
+        }
+        
+      } else {
+        res.status(404).json({ status: false, message: "Invalid User details" });
       }
     } catch (err) {
       res
